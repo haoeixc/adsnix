@@ -51,7 +51,16 @@ jobs:
             exit 1
           fi
 
-          cp "$ARCHIVE" nixos-droidspaces-aarch64.tar.xz
+          DEST="$RUNNER_TEMP/nixos-droidspaces-aarch64.tar.xz"
+
+          cp "$ARCHIVE" "$DEST"
+
+          xz -t "$DEST"
+          tar -tJf "$DEST" > /dev/null
+
+          ls -lh "$DEST"
+
+          echo "BUILD SUCCESS"
 
           echo "=== Verify archive ==="
 
