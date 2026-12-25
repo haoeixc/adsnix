@@ -22,32 +22,30 @@ jobs:
             experimental-features = nix-command flakes
             accept-flake-config = true
 
-      - name: Build LXC-format NixOS image
+      - name: Build ARM64 NixOS LXC rootfs
         run: |
           set -euxo pipefail
 
-          nix run github:NixOS/nixpkgs/nixos-25.11#nixos-rebuild -- \
-            build-image \
-            --flake .#droidspaces \
-            --image-variant lxc
+          nix run github:nix-community/nixos-generators -- \
+            --format lxc \
+            --configuration ./configuration.nix \
+            --system aarch64-linux \
+            --out-link result
 
-          echo "=== Build outputs ==="
-          ls -lah result
+          echo "=== Build products ==="
+          cat result/nix-support/hydra-build-products
 
-          ARCHIVE="$(find -L result -maxdepth 2 -type f \
-            \( -name '*.tar.xz' -o -name '*.tar.gz' \) \
-            -print -quit)"
+          ARCHIVE=$(find -L result -type f \
+            -name '*.tar.xz' -print -quit)
 
-          if [ -z "$ARCHIVE" ]; then
-            echo "ERROR: No LXC archive found"
-            exit 1
-          fi
+          test -n "$ARCHIVE"
 
-          cp -L "$ARCHIVE" nixos-droidspaces-aarch64.tar.xz
+          cp "$ARCHIVE" nixos-droidspaces-aarch64.tar.xz
 
           xz -t nixos-droidspaces-aarch64.tar.xz
-          tar -tJf nixos-droidspaces-aarch64.tar.xz | head -30
 
+          tar -tJf nixos-droidspaces-aarch64.tar.xz | head -30
+          
       - name: Verify rootfs archive
         run: |
           set -euxo pipefail
