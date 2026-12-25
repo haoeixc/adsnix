@@ -1,10 +1,6 @@
 { modulesPath, lib, pkgs, ... }:
 
 {
-  imports = [
-    (modulesPath + "/virtualisation/lxc-container.nix")
-  ];
-
   # Container image: use the host Android kernel; do not install a guest kernel.
   boot.isContainer = true;
 
