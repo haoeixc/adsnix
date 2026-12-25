@@ -1,0 +1,49 @@
+name: Build DroidSpaces NixOS ARM64 rootfs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # GitHub-hosted ARM64 runner. If unavailable for your account,
+    # change this to ubuntu-24.04 and use an aarch64 remote builder.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - name: Build LXC-format NixOS image
+        run: |
+          nix run github:NixOS/nixpkgs/nixos-25.11#nixos-rebuild -- build-image \
+            --flake .#droidspaces \
+            --image-variant lxc \
+            --out-link result
+
+      - name: Verify rootfs archive
+        run: |
+          set -euxo pipefail
+          test -e result
+          file result
+          archive="$(find -L result -maxdepth 4 -type f -name '*.tar.xz' -print -quit || true)"
+          if [ -z "$archive" ] && [ -f result ]; then archive="result"; fi
+          test -n "$archive"
+          cp -L "$archive" nixos-droidspaces-aarch64.tar.xz
+          xz -t nixos-droidspaces-aarch64.tar.xz
+          tar -tJf nixos-droidspaces-aarch64.tar.xz | grep -E '(^|/)sbin/init$'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nixos-droidspaces-aarch64
+          path: nixos-droidspaces-aarch64.tar.xz
+          if-no-files-found: error
+          retention-days: 14
