@@ -86,9 +86,10 @@ jobs:
           xz -t nixos-droidspaces-aarch64.tar.xz
           tar -tJf nixos-droidspaces-aarch64.tar.xz | grep -E '(^|/)sbin/init$'
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload NixOS ARM64 rootfs
+        uses: actions/upload-artifact@v4
         with:
           name: nixos-droidspaces-aarch64
-          path: nixos-droidspaces-aarch64.tar.xz
+          path: ${{ runner.temp }}/nixos-droidspaces-aarch64.tar.xz
           if-no-files-found: error
           retention-days: 14
