@@ -23,22 +23,33 @@ jobs:
             accept-flake-config = true
 
       - name: Build ARM64 NixOS LXC rootfs
+        shell: bash
         run: |
           set -euxo pipefail
 
+          export NIX_PATH="nixpkgs=https://github.com/NixOS/nixpkgs/archive/nixos-25.11.tar.gz"
+
+          echo "=== Verify nixpkgs ==="
+          nix-instantiate --eval -E 'toString <nixpkgs>'
+
+          echo "=== Build LXC rootfs ==="
           nix run github:nix-community/nixos-generators -- \
             --format lxc \
             --configuration ./configuration.nix \
             --system aarch64-linux \
+            --show-trace \
             --out-link result
 
-          echo "=== Build products ==="
-          cat result/nix-support/hydra-build-products
+          echo "=== Find generated archive ==="
+          find -L result -type f -print
 
           ARCHIVE=$(find -L result -type f \
             -name '*.tar.xz' -print -quit)
 
-          test -n "$ARCHIVE"
+          if [ -z "$ARCHIVE" ]; then
+            echo "ERROR: LXC tar.xz not generated"
+            exit 1
+          fi
 
           cp "$ARCHIVE" nixos-droidspaces-aarch64.tar.xz
 
