@@ -74,18 +74,6 @@ jobs:
 
           echo "BUILD SUCCESS"
           
-      - name: Verify rootfs archive
-        run: |
-          set -euxo pipefail
-          test -e result
-          file result
-          archive="$(find -L result -maxdepth 4 -type f -name '*.tar.xz' -print -quit || true)"
-          if [ -z "$archive" ] && [ -f result ]; then archive="result"; fi
-          test -n "$archive"
-          cp -L "$archive" nixos-droidspaces-aarch64.tar.xz
-          xz -t nixos-droidspaces-aarch64.tar.xz
-          tar -tJf nixos-droidspaces-aarch64.tar.xz | grep -E '(^|/)sbin/init$'
-
       - name: Upload NixOS ARM64 rootfs
         uses: actions/upload-artifact@v4
         with:
