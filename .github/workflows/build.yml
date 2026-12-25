@@ -53,9 +53,17 @@ jobs:
 
           cp "$ARCHIVE" nixos-droidspaces-aarch64.tar.xz
 
+          echo "=== Verify archive ==="
+
           xz -t nixos-droidspaces-aarch64.tar.xz
 
-          tar -tJf nixos-droidspaces-aarch64.tar.xz | head -30
+          tar -tJf nixos-droidspaces-aarch64.tar.xz > /dev/null
+
+          echo "=== Archive information ==="
+
+          ls -lh nixos-droidspaces-aarch64.tar.xz
+
+          echo "BUILD SUCCESS"
           
       - name: Verify rootfs archive
         run: |
