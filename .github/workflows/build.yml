@@ -61,18 +61,6 @@ jobs:
           ls -lh "$DEST"
 
           echo "BUILD SUCCESS"
-
-          echo "=== Verify archive ==="
-
-          xz -t nixos-droidspaces-aarch64.tar.xz
-
-          tar -tJf nixos-droidspaces-aarch64.tar.xz > /dev/null
-
-          echo "=== Archive information ==="
-
-          ls -lh nixos-droidspaces-aarch64.tar.xz
-
-          echo "BUILD SUCCESS"
           
       - name: Upload NixOS ARM64 rootfs
         uses: actions/upload-artifact@v4
